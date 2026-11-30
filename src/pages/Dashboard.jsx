@@ -22,10 +22,9 @@ const Dashboard = () => {
   const fetchDashboard = async () => {
     try {
       const response = await api.get("/dashboard/stats");
-
       setData(response.data.data);
     } catch (error) {
-      console.error(error);
+      console.error("Dashboard fetch error:", error);
     } finally {
       setLoading(false);
     }
@@ -69,6 +68,11 @@ const Dashboard = () => {
   const revenue = data?.revenue || {};
   const fees = data?.fees || {};
 
+  // Ignore payments whose member reference no longer exists.
+  const recentPayments = (data?.recentPayments || []).filter(
+    (payment) => payment.member
+  );
+
   return (
     <div className="space-y-7">
       {/* Welcome Banner */}
@@ -85,7 +89,7 @@ const Dashboard = () => {
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Welcome back, Sri G Fitness Club
+            Welcome back, Sri G Fitness Club ( Fit Track )
           </h1>
 
           <p className="text-blue-100 mt-2 max-w-xl text-sm leading-6">
@@ -215,11 +219,11 @@ const Dashboard = () => {
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-slate-900 truncate">
-                      {item.member?.fullName}
+                      {item.member?.fullName || "Member unavailable"}
                     </p>
 
                     <p className="text-xs text-slate-500 mt-1">
-                      {item.member?.memberId}
+                      {item.member?.memberId || ""}
                     </p>
                   </div>
 
@@ -275,34 +279,36 @@ const Dashboard = () => {
           </div>
 
           <div className="divide-y divide-slate-100">
-            {data?.recentPayments?.length ? (
-              data.recentPayments.map((payment) => (
+            {recentPayments.length > 0 ? (
+              recentPayments.map((payment) => (
                 <div
                   key={payment._id}
                   className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-slate-900 truncate">
-                      {payment.member?.fullName}
+                      {payment.member.fullName}
                     </p>
 
                     <p className="text-xs text-slate-500 mt-1 capitalize">
-                      {payment.paymentMethod?.replace("_", " ")}
+                      {payment.paymentMethod?.replace("_", " ") || "N/A"}
                     </p>
                   </div>
 
                   <div className="text-right ml-4">
                     <p className="font-bold text-emerald-600">
                       ₹
-                      {Number(payment.amount).toLocaleString(
+                      {Number(payment.amount || 0).toLocaleString(
                         "en-IN"
                       )}
                     </p>
 
                     <p className="text-xs text-slate-500 mt-1">
-                      {new Date(
-                        payment.paymentDate
-                      ).toLocaleDateString("en-IN")}
+                      {payment.paymentDate
+                        ? new Date(
+                            payment.paymentDate
+                          ).toLocaleDateString("en-IN")
+                        : "N/A"}
                     </p>
                   </div>
                 </div>

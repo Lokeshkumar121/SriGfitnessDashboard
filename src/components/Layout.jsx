@@ -205,7 +205,7 @@ const Layout = () => {
 
                 <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
                   <span>
-                    Sri G Fitness Club
+                    Fit Track 
                   </span>
 
                   <span>/</span>
